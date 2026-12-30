@@ -1,0 +1,46 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>Radomiak by SaVage2k</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Radomiak"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Avenir Next Condensed",system-ui;color:#fff;background:#03170d;min-height:100vh;padding:env(safe-area-inset-top) 12px 40px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(0,20,10,.8),rgba(0,20,10,.9)),url(bg.jpg) center/cover}
+header{display:flex;gap:10px;align-items:center;padding:12px 0}header img{width:52px}h1{font-size:24px;font-style:italic}
+nav{display:flex;gap:6px;overflow-x:auto}button{font:700 15px inherit;font-family:inherit;border:1px solid #fff5;background:#0006;color:#fff;padding:9px 12px;border-radius:8px;white-space:nowrap}button.on{background:#fff;color:#05552d}
+form{position:sticky;top:env(safe-area-inset-top);z-index:2;display:flex;gap:8px;padding:10px 0;background:#03170df2}input#q{flex:1;min-width:0;font-size:17px;padding:12px;border-radius:8px;border:2px solid #1ed76a}
+#bar{height:8px;background:#fff3;border-radius:4px}#bar i{display:block;height:100%;background:#1ed76a;border-radius:4px}#msg{min-height:22px;padding:6px 0;font-weight:700}
+#g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.c{background:linear-gradient(160deg,#fff,#d8f0e2);color:#063d21;border-radius:14px 14px 40% 40%/14px 14px 18px 18px;padding:8px 8px 16px;border:3px solid #0b7a42;text-align:center}
+.c.ok{background:linear-gradient(160deg,#10a355,#05552d);color:#fff;border-color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center}.ov{font-size:30px;font-weight:800;line-height:1;text-align:left}.ov small{display:block;font-size:13px}
+.f{width:84px;height:84px;border-radius:50%;background:#0b7a42;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}.f img{width:100%;height:100%;object-fit:cover}
+.n{font-size:17px;font-weight:800;border-block:1px solid currentColor;margin:6px 0;padding:3px 0}.s{display:grid;grid-template-columns:1fr 1fr;font-size:14px}.na{font-size:13px;margin-top:4px}
+</style>
+<header><img src="icon-180.png" alt=""><div><h1>Radomiak by SaVage2k</h1><div id="all"></div></div></header>
+<nav id="t"></nav><form id="f"><input id="q" placeholder="Wpisz nazwisko piłkarza" autocomplete="off" autocorrect="off"><button>Zgadnij</button></form>
+<div id="bar"><i></i></div><div id="msg"></div><div id="g"></div><input type="file" id="ph" accept="image/*" hidden>
+<p style="text-align:center;margin-top:16px;font-size:13px">Dotknij kółka na karcie, aby dodać własne zdjęcie. Dotknij nazwiska „???”, aby dostać podpowiedź.</p><p style="text-align:center;margin-top:12px"><button id="rs">Zacznij tę edycję od nowa</button></p>
+<script src="data.js"></script><script>
+const $=s=>document.querySelector(s);let S={},P={};
+try{S=JSON.parse(localStorage.rad||'{}');P=JSON.parse(localStorage.radf||'{}')}catch(e){}
+let ed=S.ed||Object.keys(DATA)[0],pick;S.g=S.g||{};
+const norm=s=>s.toLowerCase().replace(/ł/g,'l').replace(/ə/g,'a').normalize('NFD').replace(/[^a-z]/g,'');
+const save=()=>{try{localStorage.rad=JSON.stringify(S)}catch(e){$('#msg').textContent='Nie udało się zapisać postępu'}};
+function draw(){const L=DATA[ed],G=S.g[ed]||[];
+$('#t').innerHTML=Object.keys(DATA).map(k=>`<button class="${k==ed?'on':''}" data-e="${k}">${k} ${(S.g[k]||[]).length}/${DATA[k].length}</button>`).join('');
+$('#bar i').style.width=100*G.length/L.length+'%';
+$('#all').textContent='Razem odgadnięte: '+Object.keys(DATA).reduce((a,k)=>a+(S.g[k]||[]).length,0)+' z '+Object.values(DATA).flat().length;
+$('#g').innerHTML=L.map((p,i)=>{const ok=G.includes(p.id);return `<div class="c ${ok?'ok':''}"><div class="top"><div class="ov">${p.o}<small>${p.p}</small></div><div class="f" data-f="${p.k}">${P[p.k]?`<img src="${P[p.k]}" alt="">`:'👤'}</div></div><div class="n" data-h="${i}">${ok?p.n:'???'}</div><div class="s">${p.s.map((v,j)=>`<span><b>${v}</b> ${(p.p=='GK'?['SKO','CHW','WYK','REF','SZY','UST']:['TEM','STR','POD','DRY','OBR','FIZ'])[j]}</span>`).join('')}</div><div class="na">${p.c}</div></div>`}).join('')}
+$('#t').onclick=e=>{const b=e.target.closest('[data-e]');if(b){ed=S.ed=b.dataset.e;$('#msg').textContent='';save();draw()}};
+$('#f').onsubmit=e=>{e.preventDefault();const v=norm($('#q').value),G=S.g[ed]=S.g[ed]||[];if(!v)return;
+const hit=DATA[ed].filter(p=>p.a.includes(v)),nw=hit.filter(p=>!G.includes(p.id));nw.forEach(p=>G.push(p.id));
+$('#msg').textContent=nw.length?'✅ '+nw.map(p=>p.n).join(', '):hit.length?'Ten piłkarz jest już odgadnięty':'❌ Nie ma takiego piłkarza w tej edycji';
+if(G.length==DATA[ed].length)$('#msg').textContent='🏆 Komplet! Cała kadra '+ed+' odgadnięta';
+if(hit.length)$('#q').value='';save();draw()};
+$('#g').onclick=e=>{const f=e.target.closest('[data-f]'),h=e.target.closest('[data-h]');
+if(f){pick=f.dataset.f;$('#ph').click()}
+if(h&&h.textContent=='???'){const w=DATA[ed][h.dataset.h].n.split(' ').pop();h.textContent=w[0]+' …  ('+w.length+' liter)'}};
+$('#ph').onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,200,200);P[pick]=c.toDataURL('image/jpeg',.8);try{localStorage.radf=JSON.stringify(P)}catch(x){$('#msg').textContent='Brak miejsca na zdjęcie'}draw()};im.src=URL.createObjectURL(file);e.target.value=''};
+let armed;$('#rs').onclick=e=>{if(!armed){armed=1;e.target.textContent='Na pewno? Dotknij jeszcze raz';return}delete S.g[ed];armed=0;e.target.textContent='Zacznij tę edycję od nowa';save();draw()};
+draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></html>

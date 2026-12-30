@@ -1,0 +1,1 @@
+const C='rad-v1';oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','data.js','bg.jpg','icon-180.png','icon-512.png','manifest.json'])));onfetch=e=>e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));
